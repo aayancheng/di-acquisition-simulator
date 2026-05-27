@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Sidebar from "./components/Sidebar";
 import SimulatorView from "./views/SimulatorView";
+import ChannelView from "./views/ChannelView";
 import channelsData from "./data/channels.json";
 
 // Placeholder for views not yet implemented
@@ -15,7 +16,7 @@ function PlaceholderView({ name }) {
 
 const VIEWS = {
   simulator: { label: "Budget Simulator", Component: SimulatorView },
-  channels:  { label: "Channels",         Component: null },
+  channels:  { label: "Channels",         Component: ChannelView  },
   readout:   { label: "Strategic Readout", Component: null },
 };
 
