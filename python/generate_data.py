@@ -39,9 +39,13 @@ def generate_acquisitions(n_clients: int = 5000, seed: int = RANDOM_SEED) -> pd.
     return df.sort_values("client_id").reset_index(drop=True)
 
 
-def generate_activity(acquisitions: pd.DataFrame, horizon_months: int = 36) -> pd.DataFrame:
+def generate_activity(
+    acquisitions: pd.DataFrame,
+    horizon_months: int = 36,
+    seed: int = RANDOM_SEED + 1,
+) -> pd.DataFrame:
     """For each client, simulate monthly active/churn + revenue until churn or horizon."""
-    rng = np.random.default_rng(RANDOM_SEED + 1)
+    rng = np.random.default_rng(seed)
     rows = []
     for _, row in acquisitions.iterrows():
         churn_p = CHANNEL_PROFILES[row["channel"]]["monthly_churn"]
@@ -54,7 +58,8 @@ def generate_activity(acquisitions: pd.DataFrame, horizon_months: int = 36) -> p
                 active = True
             else:
                 # Survive prior month?
-                active = rng.random() > p and rows[-1]["active"]
+                survived = rng.random() > p  # consume RNG unconditionally
+                active = survived
             if not active and m > 0:
                 rows.append({"client_id": row["client_id"], "month_index": m,
                              "monthly_revenue": 0.0, "active": False})

@@ -22,9 +22,16 @@ def test_activity_one_row_per_client_month():
     # Each client appears at most horizon_months times (fewer if churned)
     assert act.groupby("client_id").size().max() <= 12
     assert set(act.columns) >= {"client_id", "month_index", "monthly_revenue", "active"}
-    # Month 0 (acquisition month): everyone active
+    # Month 0 (acquisition month): everyone active, one row per client
     month0 = act[act["month_index"] == 0]
+    assert len(month0) == len(acq)
     assert month0["active"].all()
+
+def test_activity_deterministic():
+    acq = generate_acquisitions(n_clients=100, seed=RANDOM_SEED)
+    act1 = generate_activity(acq, horizon_months=12)
+    act2 = generate_activity(acq, horizon_months=12)
+    pd.testing.assert_frame_equal(act1, act2)
 
 def test_branch_channel_has_lower_churn_than_paid_search():
     """The signal we deliberately embedded: branch is stickier."""
