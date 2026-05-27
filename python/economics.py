@@ -42,6 +42,8 @@ def compute_channel_economics(
         ltv = discounted_ltv(blended_rev, retention, MONTHLY_DISCOUNT_RATE)
         ltv_cac = ltv / cac if cac > 0 else 0.0
         # Cumulative undiscounted revenue per acquired client (for payback period)
+        # Month 0 revenue is included in payback calc (begin-of-period convention:
+        # a client pays fees in their acquisition month). Consistent with discounted_ltv.
         cumulative = []
         running = 0.0
         for m, r in enumerate(retention):
@@ -60,7 +62,7 @@ def compute_channel_economics(
             "verdict": verdict_for(ltv_cac),
             "retention_curve": [round(x, 4) for x in retention],
             "cumulative_revenue": cumulative,
-            "segment_mix": {k: round(v, 3) for k, v in seg_mix.items()},
+            "segment_mix": {k: round(v, 4) for k, v in seg_mix.items()},
             "blended_monthly_revenue": round(blended_rev, 2),
         }
     return out

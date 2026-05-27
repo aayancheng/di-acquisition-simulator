@@ -24,9 +24,13 @@ def test_channel_economics_has_required_fields():
         assert len(e["cumulative_revenue"]) == 36
 
 def test_branch_has_higher_ltv_than_paid_search():
-    """Story we want to surface in the demo."""
+    """Story we want to surface in the demo: branch is expensive but sticky."""
     from python.generate_data import generate_acquisitions, generate_activity
     acq = generate_acquisitions(n_clients=5000, seed=42)
     act = generate_activity(acq, horizon_months=36)
     econ = compute_channel_economics(acq, act)
     assert econ["branch"]["ltv"] > econ["paid_search"]["ltv"]
+    assert econ["branch"]["ltv_cac"] > econ["paid_search"]["ltv_cac"], (
+        f"branch ltv_cac={econ['branch']['ltv_cac']} should exceed "
+        f"paid_search ltv_cac={econ['paid_search']['ltv_cac']}"
+    )
