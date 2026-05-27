@@ -12,8 +12,8 @@ export default function ReadoutView() {
       .then((md) => setHtml(marked.parse(md)));
   }, []);
   return (
-    <div className="max-w-3xl bg-white rounded-lg border border-slate-200 p-8 prose prose-slate max-w-none">
-      <div dangerouslySetInnerHTML={{ __html: html }} />
+    <div className="max-w-3xl bg-white rounded-lg border border-slate-200 p-8">
+      <div className="prose prose-slate max-w-none" dangerouslySetInnerHTML={{ __html: html }} />
     </div>
   );
 }
