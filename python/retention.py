@@ -1,4 +1,4 @@
-"""Kaplan-Meier-style retention curves by channel. Uses observed activity, not model fit."""
+"""Cohort retention curves by channel. For each channel, the fraction of originally-acquired clients still active at each month."""
 import pandas as pd
 from typing import Dict, List
 from python.constants import CHANNELS
@@ -11,9 +11,16 @@ def retention_curve_by_channel(
 ) -> Dict[str, List[float]]:
     """Return {channel: [retention_m0, retention_m1, ..., retention_m{horizon-1}]}.
 
-    retention_m is the fraction of originally-acquired clients still active at month m.
+    retention_m is the fraction of originally-acquired clients still active at month m,
+    based on observed cohort retention.
     Month 0 is always 1.0 (everyone active on acquisition day).
     """
+    max_month = int(activity["month_index"].max()) if len(activity) > 0 else 0
+    if max_month < horizon - 1:
+        raise ValueError(
+            f"Activity data covers only {max_month + 1} months but horizon={horizon} was requested. "
+            f"Re-generate activity with horizon_months>={horizon}."
+        )
     merged = activity.merge(acquisitions[["client_id", "channel"]], on="client_id")
     curves: Dict[str, List[float]] = {}
     for ch in CHANNELS:
