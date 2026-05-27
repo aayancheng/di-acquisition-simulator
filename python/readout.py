@@ -1,21 +1,16 @@
 """Auto-generates a strategic 1-pager from channel economics."""
 from pathlib import Path
-from python.generate_data import generate_acquisitions, generate_activity
-from python.economics import compute_channel_economics
 
 OUT_PATH = Path("app/client/src/data/readout.md")
 
 
-def main():
-    acq = generate_acquisitions()
-    act = generate_activity(acq)
-    econ = compute_channel_economics(acq, act)
-
+def generate_md(econ: dict) -> str:
+    """Return the strategic readout as a markdown string given pre-computed economics."""
     ranked = sorted(econ.items(), key=lambda kv: kv[1]["ltv_cac"], reverse=True)
     top_id, top = ranked[0]
     worst_id, worst = ranked[-1]
 
-    md = f"""# Strategic Readout
+    return f"""# Strategic Readout
 
 ## Headline
 
@@ -44,9 +39,25 @@ CAC is observable next quarter; LTV is a 36-month bet anchored on retention assu
 
 Segment-level CAC. We have channel-level CAC and channel-level segment mix, but not "CAC to acquire a HNW client through branch vs. through referral." That number would let us optimize the channel mix per segment, not just in aggregate — and HNW economics dominate the LTV math.
 """
+
+
+def write_readout(econ: dict) -> None:
+    """Write the strategic readout markdown to the standard output path."""
+    md = generate_md(econ)
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(md)
     print(f"Wrote {OUT_PATH}")
+
+
+def main():
+    """Standalone entry point: re-runs the full pipeline and writes readout.md."""
+    from python.generate_data import generate_acquisitions, generate_activity
+    from python.economics import compute_channel_economics
+
+    acq = generate_acquisitions()
+    act = generate_activity(acq)
+    econ = compute_channel_economics(acq, act)
+    write_readout(econ)
 
 
 if __name__ == "__main__":

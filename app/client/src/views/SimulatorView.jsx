@@ -53,7 +53,7 @@ export default function SimulatorView({ data }) {
           label="12-mo P&L"
           value={fmtUSD(sim.blended.m12PnLContribution)}
           accent={sim.blended.m12PnLContribution >= 0 ? "text-green-600" : "text-red-600"}
-          sublabel="Revenue - Spend"
+          sublabel="Fee revenue − acquisition spend"
         />
       </section>
 

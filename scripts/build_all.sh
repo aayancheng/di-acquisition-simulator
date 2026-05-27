@@ -2,9 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source .venv/bin/activate
-echo "Building data artifacts..."
+echo "Building data artifacts and readout..."
 python -m python.build_artifacts
-python -m python.readout
 echo ""
 echo "✓ Artifacts built."
 echo "  Next: cd app/client && npm run dev"

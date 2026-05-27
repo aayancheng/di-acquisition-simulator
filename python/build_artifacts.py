@@ -1,8 +1,9 @@
-"""Entry point: generates data, computes economics, writes channels.json for the React app."""
+"""Entry point: generates data, computes economics, writes channels.json + readout.md."""
 import json
 from pathlib import Path
 from python.generate_data import generate_acquisitions, generate_activity
 from python.economics import compute_channel_economics
+from python.readout import write_readout
 from python.constants import DEFAULT_ANNUAL_BUDGET, DEFAULT_ALLOCATION, CHANNELS, LTV_HORIZON_MONTHS
 
 OUT_PATH = Path("app/client/src/data/channels.json")
@@ -33,6 +34,9 @@ def main():
     with open(OUT_PATH, "w") as f:
         json.dump(payload, f, indent=2)
     print(f"Wrote {OUT_PATH}")
+
+    print("Generating strategic readout...")
+    write_readout(econ)
 
 
 if __name__ == "__main__":
